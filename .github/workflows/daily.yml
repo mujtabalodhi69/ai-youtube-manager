@@ -1,0 +1,53 @@
+
+name: Daily YouTube Research
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate YouTube niche research
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p output
+
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "Gemini API key is missing!"
+            exit 1
+          fi
+
+          curl -fsS \
+            -X POST \
+            "https://generativelanguage.googleapis.com/v1beta/interactions" \
+            -H "x-goog-api-key: $GEMINI_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "model": "gemini-3.8-flash",
+              "input": "Act as a YouTube niche research analyst. Suggest five promising faceless YouTube channel niches for a beginner with zero budget. Evaluate evergreen audience interest, originality, availability of legally usable free visuals, production difficulty and competition. Give three original video ideas for each niche. Recommend the best two niches for further research. Do not invent statistics or claim to have checked live trends. Format the report clearly in Markdown."
+            }' > response.json
+
+          jq -r \
+            '[.steps[]? | select(.type=="model_output") | .content[]? | select(.type=="text") | .text] | join("\n")' \
+            response.json > output/niche_research.md
+
+          test -s output/niche_research.md
+
+          echo "Research completed!"
+          cat output/niche_research.md
+
+      - name: Save research report
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-niche-research
+          path: output/niche_research.md
