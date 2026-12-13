@@ -34,7 +34,7 @@ jobs:
             -H "Content-Type: application/json" \
             -d '{
               "model": "gemini-3.8-flash",
-              "input": "Act as a YouTube niche research analyst. Suggest five promising faceless YouTube channel niches for a beginner with zero budget. Evaluate evergreen audience interest, originality, availability of legally usable free visuals, production difficulty and competition. Give three original video ideas for each niche. Recommend the best two niches for further research. Do not invent statistics or claim to have checked live trends. Format the report clearly in Markdown."
+              "input": "Act as a professional YouTube documentary scriptwriter. Write a complete, engaging 6-8 minute faceless YouTube video script for the channel Forgotten Innovations & Industrial Lore. Topic: The Pneumatic Tube Craze: When Cities Almost Put the Mail Underground. Include a powerful opening hook, clear historical storytelling, interesting explanations, scene-by-scene visual suggestions, and a memorable ending. Keep all historical claims factual. Never invent dates, events, or sources. Write natural narration suitable for AI voiceover."
             }' > response.json
 
           jq -r \
